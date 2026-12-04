@@ -1,0 +1,1 @@
+cd /w/hist; for c in "$@"; do cd /w/hist/$c; for t in test_aggregation_v2 test_upload_to_aggregation test_pool_and_reset_state; do [ -f tests/$t.py ] && timeout 200 python -m pytest -q -p no:cacheprovider --tb=no tests/$t.py 2>/dev/null | tail -1 | sed "s/^/$c $t: /"; done; done

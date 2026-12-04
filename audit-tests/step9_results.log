@@ -1,0 +1,9 @@
+backprop (default)                           held-out 6.183 6.082 6.007 5.940 5.881 5.831 | reported loss, last round 5.81 | update norm 0.389 | 12s/round | []
+DUST, population 16 (as shipped)             held-out 6.226 6.226 | reported loss, last round 49.82 | update norm 0.284 | 172s/round | ["🧠 paradigm dust active: {'paradigm': 'dust', 'layers': 22, 'population': 16, 'sigma': 0.01}"]
+DUST, new noise every step                   held-out 6.226 6.226 | reported loss, last round 49.82 | update norm 0.190 | 169s/round | ["🧠 paradigm dust active: {'paradigm': 'dust', 'layers': 22, 'population': 16, 'sigma': 0.01}"]
+ReLoRA merge() followed by a fresh optimizer, 50 steps: total adapter movement 0.0
+MOSAIC, defaults                             held-out 5.820 6.098 6.152 6.124 6.290 6.182 | reported loss, last round 39.11 | update norm 8.142 | 92s/round | ["🧠 paradigm mosaic active: {'paradigm': 'mosaic', 'slices': [(0, 2), (2, 3)], 'heads': 1, 'localSteps': 5}"]
+MTP 4 tokens, weight 0.025 (= 0.2 intended)  held-out 6.179 6.076 6.000 5.933 5.876 5.827 | reported loss, last round 6.96 | update norm 0.383 | 31s/round | ['🔮 MTP active: 4 extra depth(s), weight 0.025']
+MTP 4 tokens, weight 0.2 (as shipped)        held-out 6.172 6.063 5.987 5.922 5.866 5.821 | reported loss, last round 15.03 | update norm 0.355 | 33s/round | ['🔮 MTP active: 4 extra depth(s), weight 0.2']
+ReLoRA, rank 8                               held-out 6.226 6.226 6.226 6.226 6.226 6.226 | reported loss, last round 6.23 | update norm 0.008 | 22s/round | ["🧠 paradigm relora active: {'paradigm': 'relora', 'adapters': 21, 'rank': 8}"]
+SOLO, 2 modules                              held-out 6.207 6.148 6.064 5.990 5.934 5.939 | reported loss, last round 5.88 | update norm 0.689 | 17s/round | ["🧠 paradigm solo active: {'paradigm': 'solo', 'splits': [(0, 2), (2, 3)], 'heads': 1}"]
