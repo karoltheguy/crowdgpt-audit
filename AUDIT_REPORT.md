@@ -75,7 +75,19 @@ In the live merge mode it never runs, and it also stops regular checkpoints. The
 **5. The server's tests do not run automatically (8.7). Medium.**
 20 failed on the audited version. 19 were outdated or had test faults, and they hid one real bug (7.10). Running them on every push would also have caught problem 1.
 
-### Published claims
+#### Why the live model converged strangely (added after the maintainer's question)
+
+**One update on 2 December made the model much worse (12.1). Live; high; fixed since 3 December.**
+Pools were weighted by their tokens divided by the previous round's, with no limit. After a near-empty round, two updates counted as about 16 client
+updates instead of 3. Held-out loss on corpus text jumped from 4.27 to 5.50, worse on every text measured, and recovered only around step 1,209 a day and
+a half later. This is the rise in held-out loss that problem 3 could not explain. The weight cap of 3 December prevents a repeat.
+*Lesson:* a held-out check would have caught it within one round (problem 3).
+
+**The run has had few sequential steps (12.2). Live; the main limit on progress.**
+20.5 B tokens bought about 5,700 sequential optimizer steps at lr 1e-4, because clients are averaged in parallel. Since the cap a round gives about
+150-240 steps every 3 hours. This is why training loss looks flat. Ways to get more progress per round should be tested once a held-out check exists.
+
+## Published claims
 
 **6. The Qwen scores in the benchmark charts are too low (10.7). Medium.**
 They are typed in by hand, without a source. On MMLU, Qwen2.5-0.5B is shown at 27.2, and Qwen's report says 47.5. On GSM8K it is 11.2 against 41.6. I have no
@@ -138,7 +150,6 @@ Examples: server learning rate 1.0 (it is 3.0), accumulation 32 (it is 8), pools
 - The exact file running on the live server.
 - Anything on a real GPU, at full size, or with 8-bit AdamW.
 - How much damage a deliberate attack could do.
-- Why held-out loss got worse between steps 48 and 378.
 - The benchmark scores themselves. I did not rerun them.
 - Small toy comparisons show direction, not size. The held-out figures come from few text samples.
 

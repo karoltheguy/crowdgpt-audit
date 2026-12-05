@@ -56,3 +56,8 @@ Step 11 scripts: `step11_newclient.py` (client 4.11 against an independent loop,
 `step11_newserver.py` (what the newest public server file does with a pool). Mount the newer code over `/w/client` or `/w/server`.
 `step5_e2e.py`, `step6_server.py`, `step7_gate.py`, `step8_revert.py` and `step9_units.py` were also rerun. Results: `step11_results.log`.
 In the `.sh` files, set `S` to your own work folder.
+
+Step 12 scripts (why the live model converged strangely): `step12_fetch_slices.py` downloads the same weight slices from public snapshots
+(`python3 -I`, needs `commits.json` from the Hugging Face commits API), `step12_movement.py` measures how far the weights moved between them (in the
+container, with the folder mounted at `/c`), and `step12_heldout.sh <commit:step> ...` measures held-out loss with `step7_heldout.py`.
+Results: `step12_heldout_results.log`.

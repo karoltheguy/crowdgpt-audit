@@ -1091,3 +1091,56 @@ In my container 5 client tests fail under the CI command: 3 need `git`, 1 looks 
 
 - The public log has 80 round records without an evaluation (78 before), and none of its 176 merges rejected an update. 7.7 and 6.7 still hold.
 - The run was at step 1,686 and 20.5 B tokens. I did not repeat the held-out measurement after step 1,510.
+
+## Step 12: why the live model converged strangely (follow-up question from the maintainer)
+
+Method: measured how far identical slices of the published weights moved across 39 public snapshots (4.4 M weights from 20 matrices,
+token embeddings and the engram), read the server code deployed at each date, and measured held-out loss at four more snapshots with the step 7
+method (same 48 texts). Scripts: `audit-tests/step12_*`.
+
+**Answer: one oversized update on 2 December made the model much worse, and it took about a day and a half to recover. Separately, the run has
+had very few training steps in a row, which explains the slow progress and the flat training loss since then.**
+
+**12.1 PROBLEM (live, high, fixed since 3 December): an update applied at about 5 times its intended size damaged the model.**
+
+Held-out loss (lower is better) on the same texts:
+
+| Step | Date | Corpus text | `ng-eval-v1` |
+|---|---|---|---|
+| 48 | 30 Nov | 4.239 | 5.678 |
+| 66 | 2 Dec 01:50 | 4.268 | 5.739 |
+| **68** | **2 Dec 07:50** | **5.496** | **6.710** |
+| 94 | 2 Dec 16:52 | 4.816 | 6.046 |
+| 252 | 2 Dec 22:56 | 4.479 | 5.962 |
+| 378 | 3 Dec | 4.337 | 5.849 |
+| 1209 | 3 Dec | 4.015 | 5.634 |
+
+- From step 66 to 68 the loss rose by 1.23 ± 0.12 on corpus text, with all 36 texts worse, and by 0.97 ± 0.03 on `ng-eval-v1`, with all 12 worse. The model was
+  back to its 30 November level only around step 1,209.
+- In the same two updates (round 445) the sampled weights moved 68.6 units of 1e-4 (root mean square). All training before had moved them 36.8.
+  The move had no relation to earlier training (cosine 0.00), and one weight changed by 0.09, against a typical size of 0.02.
+- Cause, from the code on `main` then (`f6af1a3`, `server.py:4871`): in online mode each pool's weight was its tokens divided by the previous round's
+  tokens, with no limit. Round 444 had 2.8 M tokens and round 445 15.1 M, so the round was applied at 5.4 x lr 3 = about 16 average client updates
+  instead of 3.
+- Not every round with a large ratio produced a jump (rounds 437 and 449 did not). A restart resets the estimate to 200 M tokens, which fits, but I
+  cannot see restarts in the public data. I also cannot rule out that one of the four updates in round 445 was itself bad. The size of the step
+  matches the scale factor.
+- Fixed by the round weight budget of `34ce013` (3 December), which caps a round at 1.0. That cap has its own drawback (6.10).
+- This explains the rise in held-out loss between steps 48 and 378 that step 7 could not explain (7.7). A held-out check would have caught it within one round.
+- Weights still carry it: 59% of the squared distance from step 1 to step 1,686 in the sampled weights comes from this jump.
+
+**12.2 DEBATABLE (live, the main limit on progress): very few training steps in a row.**
+- Averaging many clients is like one large batch. Progress depends on how many such steps are taken one after another, not only on tokens.
+- From 22 to 30 November (round merging, accumulation 32): 47 updates for 12.5 B tokens, about 1,250 sequential optimizer steps in total.
+- Since 2 December (online merging): about 4,500 more. Before the weight cap of 3 December a round gave about 190-890 steps, after it about 150-240. Each
+  round now takes 3 hours.
+- So 20.5 B tokens bought about 5,700 sequential steps at lr 1e-4. Training on them one batch of 32,768 tokens at a time would mean about 620,000.
+- Measured movement agrees: about 4-6 units per round before the cap and 2-5 after, with consecutive rounds less aligned after it (cosine 0.35-0.49 before,
+  0.18-0.28 after).
+- This makes the flat training loss expected, not strange. Held-out loss still falls slowly (7.1).
+- For: a cap protects against jumps like 12.1, and volunteers cannot run more steps in a row. Against: step 6 found lr 10 better than 3 in the toy test, and the
+  simulation in step 8 needed twice as many client rounds as one client alone.
+- Options, to test first: more local steps per pool, a larger budget or learning rate once a held-out check guards against regressions, and an outer
+  optimizer with real momentum at a lower learning rate (6.8).
+
+**12.3 The duplicated data (4.7) is not the cause.** Each pool reads a small random slice, so few duplicates have been read twice yet.

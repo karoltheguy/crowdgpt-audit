@@ -173,3 +173,5 @@ Also note whether each item is on the **default** path, **opt-in**, or **experim
   describe older settings. After step 11 the user wants the full audit pushed to a repo on their GitHub: ask for name and visibility first.
 - 2026-12-04: step 11 done. All problems rechecked, also against client 4.11 and server `de4bb5b`. Repeated data reading is fixed. The newest
   server file drops about two weeks of work (11.1) and should not be deployed. The report is in `AUDIT_REPORT.md`.
+- 2026-12-05: follow-up for the maintainer (step 12): one oversized update on 2 December explains the held-out rise; the run is short of
+  sequential steps. Added to the findings and the report.
